@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChatFlow — Sign In</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
+  <link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com" />
+  <link rel="dns-prefetch" href="https://securetoken.googleapis.com" />
+
+  <link rel="stylesheet" href="css/login.css" />
+
+  <style>
+    #pageLoader {
+      position: fixed; inset: 0; z-index: 99999;
+      background: #0f0f1a;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 16px;
+      transition: opacity 0.4s ease;
+    }
+    #pageLoader.hidden { opacity: 0; pointer-events: none; }
+    .loader-logo {
+      width: 56px; height: 56px;
+      background: linear-gradient(135deg, #7c3aed, #f472b6);
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      animation: loaderPulse 1.2s ease-in-out infinite;
+    }
+    .loader-logo svg { width: 30px; height: 30px; fill: white; }
+    .loader-ring {
+      width: 36px; height: 36px;
+      border: 3px solid rgba(124,58,237,0.2);
+      border-top-color: #7c3aed;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes loaderPulse {
+      0%,100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(124,58,237,0.4); }
+      50%      { transform: scale(1.05); box-shadow: 0 0 0 12px rgba(124,58,237,0); }
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<div id="pageLoader">
+  <div class="loader-logo">
+    <svg viewBox="0 0 24 24"><path d="M20 2H4C2.9 2 2 2.9 2 4v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 10H6v-2h12v2zm0-3H6V7h12v2z"/></svg>
+  </div>
+  <div class="loader-ring"></div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="login-page">
+
+  <!-- LEFT HERO PANEL -->
+  <div class="hero-panel">
+    <div class="hero-orb3"></div>
+    <div class="hero-content">
+      <div class="hero-logo">
+        <div class="hero-logo-icon">
+          <svg viewBox="0 0 24 24"><path d="M20 2H4C2.9 2 2 2.9 2 4v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 10H6v-2h12v2zm0-3H6V7h12v2z"/></svg>
+        </div>
+        <span class="hero-app-name">ChatFlow</span>
+      </div>
+
+      <p class="hero-tagline">Connect instantly.<br/>Chat beautifully.</p>
+
+      <div class="chat-bubbles">
+        <div class="bubble-item bubble-1">
+          <span class="bubble-avatar">AK</span>Hey! Are you free tonight? 🎉
+        </div>
+        <div class="bubble-item bubble-2">
+          Yeah! Let's catch up. What's the plan?
+        </div>
+        <div class="bubble-item bubble-3">
+          <span class="bubble-avatar">MJ</span>Sharing my location now 📍
+        </div>
+      </div>
+
+      <div class="hero-features">
+        <div class="feature-pill">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+          Real-time
+        </div>
+        <div class="feature-pill">
+          <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 4l5 2.18V11c0 3.5-2.33 6.79-5 7.93C9.33 17.79 7 14.5 7 11V7.18L12 5z"/></svg>
+          Secure
+        </div>
+        <div class="feature-pill">
+          <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+          Media sharing
+        </div>
+        <div class="feature-pill">
+          <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          Live location
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT FORM PANEL -->
+  <div class="form-panel">
+    <div class="form-inner">
+
+      <div class="form-header">
+        <div class="form-logo">
+          <div class="form-logo-icon">
+            <svg viewBox="0 0 24 24"><path d="M20 2H4C2.9 2 2 2.9 2 4v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 10H6v-2h12v2zm0-3H6V7h12v2z"/></svg>
+          </div>
+          <span class="form-logo-text">ChatFlow</span>
+        </div>
+        <h1 class="form-title" id="formTitle">Welcome back</h1>
+        <p class="form-subtitle" id="formSubtitle">Sign in to continue to ChatFlow</p>
+      </div>
+
+      <div class="form-tabs">
+        <button class="tab-btn active" id="tabLogin" onclick="switchTab('login')">Sign In</button>
+        <button class="tab-btn" id="tabSignup" onclick="switchTab('signup')">Create Account</button>
+      </div>
+
+      <form id="authForm" novalidate>
+
+        <div class="form-group signup-only" id="nameGroup">
+          <label class="form-label" for="nameInput">Full Name</label>
+          <div class="input-wrapper">
+            <svg class="input-icon" viewBox="0 0 24 24">
+              <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+            </svg>
+            <input type="text" class="form-input" id="nameInput" placeholder="Your full name" autocomplete="name" />
+          </div>
+          <div class="field-error" id="nameError" style="display:none"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="emailInput">Email address</label>
+          <div class="input-wrapper">
+            <svg class="input-icon" viewBox="0 0 24 24">
+              <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+            </svg>
+            <input type="email" class="form-input" id="emailInput" placeholder="you@example.com" autocomplete="email" />
+          </div>
+          <div class="field-error" id="emailError" style="display:none"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="passwordInput">Password</label>
+          <div class="input-wrapper">
+            <svg class="input-icon" viewBox="0 0 24 24">
+              <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+            </svg>
+            <input type="password" class="form-input" id="passwordInput" placeholder="••••••••" autocomplete="current-password" />
+            <button type="button" class="password-toggle" id="passwordToggle" onclick="togglePassword()">
+              <svg id="eyeIcon" viewBox="0 0 24 24" width="18" height="18" fill="#94a3b8">
+                <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+              </svg>
+            </button>
+          </div>
+          <div class="field-error" id="passwordError" style="display:none"></div>
+        </div>
+
+        <button type="submit" class="btn-primary" id="submitBtn">
+          <span id="submitText">Sign In</span>
+        </button>
+      </form>
+
+      <div class="divider">
+        <div class="divider-line"></div>
+        <span class="divider-text">or continue with</span>
+        <div class="divider-line"></div>
+      </div>
+
+      <button class="btn-google" id="googleBtn" onclick="signInWithGoogle()">
+        <svg class="google-icon" viewBox="0 0 24 24">
+          <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+          <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+          <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+          <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+        </svg>
+        Continue with Google
+      </button>
+
+    </div>
+  </div>
+</div>
+
+<!-- Firebase Compat SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<!-- App config (sets up global auth + db) -->
+<script src="firebase-config.js"></script>
+
+<script>
+  // ── State ──────────────────────────────────────────────────
+  var currentTab       = 'login';
+  var isAuthenticating = false;
+
+  // ── Loader ─────────────────────────────────────────────────
+  var loaderTimer;
+  function hideLoader() {
+    clearTimeout(loaderTimer);
+    var l = document.getElementById('pageLoader');
+    if (l) { l.classList.add('hidden'); setTimeout(function(){ l.remove(); }, 400); }
+  }
+  loaderTimer = setTimeout(hideLoader, 8000);
+
+  // ── Auth state guard ───────────────────────────────────────
+  auth.onAuthStateChanged(function(user) {
+    if (isAuthenticating) return;
+    hideLoader();
+    if (user) window.location.href = 'chat.html';
+  });
+
+  // ── Tab switch ─────────────────────────────────────────────
+  function switchTab(tab) {
+    currentTab = tab;
+    document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+    document.getElementById('tabSignup').classList.toggle('active', tab === 'signup');
+    document.querySelectorAll('.signup-only').forEach(function(el) {
+      el.style.display = tab === 'signup' ? 'block' : 'none';
+    });
+    document.getElementById('formTitle').textContent    = tab === 'login' ? 'Welcome back' : 'Create account';
+    document.getElementById('formSubtitle').textContent = tab === 'login'
+      ? 'Sign in to continue to ChatFlow'
+      : "Join ChatFlow today — it's free!";
+    document.getElementById('submitText').textContent   = tab === 'login' ? 'Sign In' : 'Create Account';
+    clearErrors();
+  }
+
+  // ── Form submit ────────────────────────────────────────────
+  document.getElementById('authForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    if (!validateForm()) return;
+
+    var email    = document.getElementById('emailInput').value.trim();
+    var password = document.getElementById('passwordInput').value;
+    var name     = document.getElementById('nameInput').value.trim();
+    var btn      = document.getElementById('submitBtn');
+
+    setLoading(btn, true);
+    isAuthenticating = true;
+
+    try {
+      if (currentTab === 'login') {
+        await auth.signInWithEmailAndPassword(email, password);
+      } else {
+        var cred = await auth.createUserWithEmailAndPassword(email, password);
+        await cred.user.updateProfile({ displayName: name });
+        await saveUserToFirestore(cred.user, name);
+      }
+      window.location.href = 'chat.html';
+    } catch (err) {
+      isAuthenticating = false;
+      setLoading(btn, false);
+      showToast(friendlyError(err.code), 'error');
+    }
+  });
+
+  // ── Google Sign-In ─────────────────────────────────────────
+  async function signInWithGoogle() {
+    var btn = document.getElementById('googleBtn');
+    btn.disabled     = true;
+    isAuthenticating = true;
+    try {
+      var provider = new firebase.auth.GoogleAuthProvider();
+      var cred     = await auth.signInWithPopup(provider);
+      await saveUserToFirestore(cred.user, cred.user.displayName);
+      window.location.href = 'chat.html';
+    } catch (err) {
+      isAuthenticating = false;
+      btn.disabled = false;
+      if (err.code !== 'auth/popup-closed-by-user') {
+        showToast(friendlyError(err.code), 'error');
+      }
+    }
+  }
+
+  // ── Save user to Firestore ─────────────────────────────────
+  async function saveUserToFirestore(user, name) {
+    await db.collection('users').doc(user.uid).set({
+      name:     name || user.displayName || 'User',
+      email:    user.email,
+      photoURL: user.photoURL || '',
+      status:   'online',
+      lastSeen: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+  }
+
+  // ── Validation ─────────────────────────────────────────────
+  function validateForm() {
+    var valid = true;
+    clearErrors();
+
+    if (currentTab === 'signup') {
+      var name = document.getElementById('nameInput').value.trim();
+      if (!name || name.length < 2) {
+        showFieldError('nameError', 'nameInput', 'Please enter your full name');
+        valid = false;
+      }
+    }
+
+    var email = document.getElementById('emailInput').value.trim();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showFieldError('emailError', 'emailInput', 'Enter a valid email address');
+      valid = false;
+    }
+
+    var password = document.getElementById('passwordInput').value;
+    if (!password || password.length < 6) {
+      showFieldError('passwordError', 'passwordInput', 'Password must be at least 6 characters');
+      valid = false;
+    }
+
+    return valid;
+  }
+
+  function showFieldError(errorId, inputId, msg) {
+    var err = document.getElementById(errorId);
+    var inp = document.getElementById(inputId);
+    err.textContent  = msg;
+    err.style.display = 'flex';
+    inp.classList.add('error');
+  }
+
+  function clearErrors() {
+    ['nameError','emailError','passwordError'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) { el.style.display = 'none'; el.textContent = ''; }
+    });
+    ['nameInput','emailInput','passwordInput'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.classList.remove('error');
+    });
+  }
+
+  // ── Password toggle ────────────────────────────────────────
+  function togglePassword() {
+    var inp  = document.getElementById('passwordInput');
+    var icon = document.getElementById('eyeIcon');
+    if (inp.type === 'password') {
+      inp.type = 'text';
+      icon.innerHTML = '<path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"/>';
+    } else {
+      inp.type = 'password';
+      icon.innerHTML = '<path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>';
+    }
+  }
+
+  // ── Loading state ──────────────────────────────────────────
+  function setLoading(btn, loading) {
+    btn.disabled = loading;
+    if (loading) {
+      btn.innerHTML = '<div class="spinner"></div>';
+    } else {
+      btn.innerHTML = '<span id="submitText">' + (currentTab === 'login' ? 'Sign In' : 'Create Account') + '</span>';
+    }
+  }
+
+  // ── Toast ──────────────────────────────────────────────────
+  function showToast(msg, type) {
+    type = type || 'info';
+    var container = document.getElementById('toastContainer');
+    var toast = document.createElement('div');
+    toast.className = 'toast ' + type;
+    toast.innerHTML =
+      '<svg class="toast-icon" viewBox="0 0 24 24">' +
+      (type === 'error'
+        ? '<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>'
+        : '<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>') +
+      '</svg><span class="toast-msg">' + msg + '</span>';
+    toast.onclick = function() { toast.remove(); };
+    container.appendChild(toast);
+    setTimeout(function() {
+      toast.style.animation = 'toastOut 0.35s forwards';
+      setTimeout(function() { toast.remove(); }, 350);
+    }, 4000);
+  }
+
+  // ── Friendly error messages ────────────────────────────────
+  function friendlyError(code) {
+    var map = {
+      'auth/user-not-found':        'No account found with this email.',
+      'auth/wrong-password':        'Incorrect password. Please try again.',
+      'auth/email-already-in-use':  'This email is already registered.',
+      'auth/weak-password':         'Password should be at least 6 characters.',
+      'auth/invalid-email':         'Please enter a valid email address.',
+      'auth/too-many-requests':     'Too many attempts. Please wait and try again.',
+      'auth/network-request-failed':'Network error. Check your connection.',
+      'auth/invalid-credential':    'Invalid email or password.',
+      'auth/popup-blocked':         'Popup was blocked. Please allow popups for this site.'
+    };
+    return map[code] || 'Something went wrong. Please try again.';
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChatFlow</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
+  <link rel="dns-prefetch" href="https://api.cloudinary.com" />
+
+  <link rel="stylesheet" href="css/chat.css" />
+
+  <!-- Leaflet.js for location maps -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <style>
+    #pageLoader {
+      position: fixed; inset: 0; z-index: 99999;
+      background: #0f0f1a;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 16px;
+      transition: opacity 0.4s ease;
+    }
+    #pageLoader.hidden { opacity: 0; pointer-events: none; }
+    .loader-logo {
+      width: 56px; height: 56px;
+      background: linear-gradient(135deg, #7c3aed, #f472b6);
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      animation: loaderPulse 1.2s ease-in-out infinite;
+    }
+    .loader-logo svg { width: 30px; height: 30px; fill: white; }
+    .loader-text { font-family: 'DM Sans', sans-serif; font-size: 0.9rem; color: rgba(255,255,255,0.5); letter-spacing: 0.05em; }
+    .loader-ring {
+      width: 36px; height: 36px;
+      border: 3px solid rgba(124,58,237,0.2);
+      border-top-color: #7c3aed;
+      border-radius: 50%;
+      animation: loaderSpin 0.8s linear infinite;
+    }
+    @keyframes loaderPulse {
+      0%,100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(124,58,237,0.4); }
+      50%      { transform: scale(1.06); box-shadow: 0 0 0 14px rgba(124,58,237,0); }
+    }
+    @keyframes loaderSpin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<div id="pageLoader">
+  <div class="loader-logo">
+    <svg viewBox="0 0 24 24"><path d="M20 2H4C2.9 2 2 2.9 2 4v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 10H6v-2h12v2zm0-3H6V7h12v2z"/></svg>
+  </div>
+  <div class="loader-ring"></div>
+  <div class="loader-text">ChatFlow</div>
+</div>
+
+<!-- Toast notifications -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Lightbox overlay -->
+<div class="lightbox" id="lightbox" onclick="handleLightboxClick(event)">
+  <button class="lightbox-close" onclick="closeLightboxBtn(event)">
+    <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+  </button>
+  <img class="lightbox-img" id="lightboxImg" src="" alt="Full size image" onclick="event.stopPropagation()" />
+</div>
+
+<!-- MAIN APP LAYOUT -->
+<div class="chat-app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="current-user-avatar" id="currentUserAvatar">
+        <div class="avatar av-0" style="width:42px;height:42px">?</div>
+      </div>
+      <div class="sidebar-user-info">
+        <div class="sidebar-user-name" id="currentUserName">Loading...</div>
+        <div class="sidebar-user-status">● Active now</div>
+      </div>
+      <div style="position:relative">
+        <div class="online-dot" style="position:relative;inset:auto;margin-right:4px"></div>
+      </div>
+      <button class="icon-btn" id="logoutBtn" title="Logout">
+        <svg viewBox="0 0 24 24">
+          <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5-5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="sidebar-search">
+      <div class="search-wrapper">
+        <svg class="search-icon" viewBox="0 0 24 24">
+          <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+        </svg>
+        <input type="text" class="search-input" id="searchInput" placeholder="Search conversations..." />
+      </div>
+    </div>
+
+    <div class="users-list-label">Conversations</div>
+
+    <div class="users-list" id="usersList">
+      <div class="sidebar-loading">
+        <div class="sidebar-spinner"></div>
+        Loading...
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CHAT PANEL -->
+  <main class="chat-main">
+
+    <div class="chat-header" id="chatHeader" style="display:none">
+      <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" style="margin-right:4px">
+        <svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+      </button>
+      <div id="chatHeaderContent" style="display:contents"></div>
+    </div>
+
+    <div id="chatArea" style="flex:1;display:flex;flex-direction:column;overflow:hidden"></div>
+
+    <div id="typingArea" style="padding:2px 20px;background:#f0ebe3;min-height:0"></div>
+
+    <!-- Scroll to bottom button -->
+    <button class="scroll-bottom-btn" id="scrollBottomBtn" title="Scroll to bottom">↓</button>
+
+    <div class="chat-input-area" id="chatInputArea" style="display:none">
+
+      <!-- Reply preview -->
+      <div class="reply-preview" id="replyPreview" style="display:none">
+        <div class="reply-preview-content">
+          <div class="reply-preview-name" id="replyPreviewName"></div>
+          <div class="reply-preview-text" id="replyPreviewText"></div>
+        </div>
+        <button class="reply-cancel-btn" onclick="cancelReply()">
+          <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </div>
+
+      <div class="upload-progress" id="uploadProgress">
+        <div class="progress-label">
+          <span id="progressLabel">Uploading...</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div class="emoji-panel" id="emojiPanel"></div>
+
+      <div class="input-row">
+        <button class="emoji-btn" id="emojiBtn" title="Emoji">😊</button>
+
+        <div class="msg-input-wrapper">
+          <textarea class="msg-input" id="msgInput" placeholder="Type a message..." rows="1" autocomplete="off"></textarea>
+        </div>
+
+        <button class="attach-btn" id="attachBtn" title="Attach file">
+          <svg viewBox="0 0 24 24">
+            <path d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5c0-1.38 1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z"/>
+          </svg>
+        </button>
+
+        <input type="file" id="fileInput" style="display:none"
+          accept="image/*,audio/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.rar" />
+
+        <button class="location-btn" id="locationBtn" title="Share location">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+        </button>
+
+        <button class="send-btn" id="sendBtn" title="Send message">
+          <svg viewBox="0 0 24 24">
+            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- My Profile panel (edit own profile) -->
+  <div class="profile-panel" id="myProfilePanel">
+    <button class="profile-panel-close" id="myProfileClose">
+      <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+    </button>
+    <div class="pp-panel-title">My Profile</div>
+    <div id="myProfileContent"></div>
+  </div>
+  <div class="profile-panel-overlay" id="myProfileOverlay"></div>
+
+  <!-- Profile panel (slide-in from right) -->
+  <div class="profile-panel" id="profilePanel">
+    <button class="profile-panel-close" id="profilePanelClose">
+      <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+    </button>
+    <div id="profilePanelContent"></div>
+  </div>
+  <div class="profile-panel-overlay" id="profilePanelOverlay"></div>
+
+</div>
+
+<!-- Firebase Compat SDK — must load before firebase-config.js -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<!-- App scripts in dependency order -->
+<script src="firebase-config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/location.js"></script>
+<script src="js/chat.js"></script>
+
+<script>
+  function hideLoader() {
+    var l = document.getElementById('pageLoader');
+    if (l) { l.classList.add('hidden'); setTimeout(function(){ l.remove(); }, 400); }
+  }
+
+  // Safety net: if initAuth never fires (e.g. network failure), hide loader after 12s
+  setTimeout(function() { hideLoader(); }, 12000);
+
+  // initAuth redirects to index.html if not signed in;
+  // calls onReady(user) on success.
+  initAuth(function(user) {
+    hideLoader();
+    renderCurrentUser(user);
+    initChat(user);
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click', function() {
+    if (confirm('Sign out of ChatFlow?')) logout();
+  });
+
+  window.handleLightboxClick = function(e) {
+    if (e.target === e.currentTarget) closeLightbox();
+  };
+
+  window.closeLightboxBtn = function(e) {
+    e.stopPropagation();
+    closeLightbox();
+  };
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeLightbox();
+  });
+</script>
+
+</body>
+</html>
